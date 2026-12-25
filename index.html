@@ -60,7 +60,7 @@
       </section>
 
       <section id="page-calendar" class="page">
-        <div class="page-head"><div><div class="eyebrow">НЕ ТЕРЯЙ ИЗ ВИДУ ВАЖНОЕ</div><h1>Календарь</h1><p class="muted">Нажми на день, чтобы увидеть события и добавить новое.</p></div><button class="btn" id="addEvent">＋ Событие</button></div>
+        <div class="page-head"><div><div class="eyebrow">НЕ ТЕРЯЙ ИЗ ВИДУ ВАЖНОЕ</div><h1>Календарь</h1><p class="muted">Нажми на день, чтобы увидеть события и отметить занятость.</p></div><button class="btn" id="addEvent">＋ Событие</button></div>
         <article class="panel">
           <div class="calendar-head"><button class="btn light" id="prevMonth">←</button><h2 id="monthTitle"></h2><button class="btn light" id="nextMonth">→</button></div>
           <div id="calendarGrid" class="calendar"></div>
@@ -68,14 +68,33 @@
       </section>
 
       <section id="page-planner" class="page">
-        <div class="page-head"><div><div class="eyebrow">ШАГ ЗА ШАГОМ</div><h1>План подготовки</h1><p class="muted">Черновик плана с учётом сроков, сложности и твоего графика.</p></div><button class="btn" id="rebuildPlan">↻ Пересчитать</button></div>
+        <div class="page-head"><div><div class="eyebrow">ШАГ ЗА ШАГОМ</div><h1>План подготовки</h1><p class="muted">Черновик плана с учётом сроков, сложности, рутины и занятости.</p></div><button class="btn" id="rebuildPlan">↻ Пересчитать</button></div>
+
         <article class="panel">
-          <h2>Фокус на сегодня</h2>
-          <p class="muted">Выбери предмет, которому хочешь уделить особое внимание в плане на сегодня.</p>
+          <div class="panel-head"><h2>Фокус на сегодня</h2></div>
+          <p class="muted">Если выбран предмет, сегодня в плане будет только он.</p>
           <select id="focusSelect"><option value="">Без фокуса</option></select>
         </article>
-        <div class="callout">Планировщик распределяет занятия по свободным слотам (утро / день / вечер), учитывая сложность предмета, остаток билетов, близость экзамена и события из календаря. Это ориентир — корректируй под себя.</div>
-        <article class="panel"><h2>Предлагаемый график</h2><div id="planList" class="empty">Добавь предметы с датами экзаменов, чтобы построить план.</div></article>
+
+        <article class="panel">
+          <div class="panel-head"><h2>Моя рутина</h2><button class="btn light small" id="addRoutine">＋ Интервал</button></div>
+          <p class="muted">Учёба, дорога, работа, спорт — то, что повторяется каждый день. Эти интервалы вычитаются из слотов для подготовки.</p>
+          <div id="routineList"></div>
+        </article>
+
+        <div class="callout">Сессия = 90 минут, максимум 2 в день. Утро, день и вечер считаются отдельно. Учитываются события-«занят» (вычитаются) и события-«совмещать» (не мешают).</div>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2>График</h2>
+            <div class="tabs" id="planTabs">
+              <button class="tab active" data-plan-tab="day">Сегодня</button>
+              <button class="tab" data-plan-tab="week">Неделя</button>
+              <button class="tab" data-plan-tab="month">Месяц</button>
+            </div>
+          </div>
+          <div id="planContent" class="empty">Добавь предметы с датами экзаменов, чтобы построить план.</div>
+        </article>
       </section>
 
       <section id="page-settings" class="page">
@@ -112,9 +131,8 @@
     </div>
     <div class="form-row">
       <label>Время окончания<input id="eventEnd" type="time"></label>
-      <label>Тип<select id="eventType">
-        <option value="personal">Личное событие</option>
-        <option value="blocked">Не могу заниматься (весь день)</option>
+      <label>Занятость<select id="eventType">
+        <option value="personal">Занят в это время (не учусь)</option>
         <option value="combine">Можно совмещать с учёбой</option>
       </select></label>
     </div>
@@ -125,6 +143,9 @@
 <dialog id="dayDialog" class="dialog">
   <div class="dialog-head"><h2 id="dayTitle">День</h2><button type="button" class="icon-btn" data-close="dayDialog">✕</button></div>
   <p class="muted" id="dayMeta"></p>
+  <label style="display:flex;align-items:center;gap:8px;font-weight:600;margin:8px 0">
+    <input type="checkbox" id="dayBlockedCheck" style="width:auto;margin:0"> Весь день занят (не планировать подготовку)
+  </label>
   <div id="dayEvents" class="file-list"></div>
   <div class="dialog-actions"><button type="button" class="btn" id="dayAddEvent">＋ Добавить событие</button><button type="button" class="btn light" data-close="dayDialog">Закрыть</button></div>
 </dialog>
