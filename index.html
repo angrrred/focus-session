@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7567e8">
+  <title>focus.session — планировщик сессии</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="logo" href="#">focus<span>.</span>session</a>
+    <div class="topright"><span id="syncState" class="sync">● Не подключено</span><button id="logoutBtn" class="btn light hidden">Выйти</button></div>
+  </header>
+
+  <section id="authView" class="auth-wrap">
+    <div class="auth-card">
+      <div class="eyebrow">ТВОЁ СПОКОЙСТВИЕ ПЕРЕД СЕССИЕЙ</div>
+      <h1>Всё под контролем<span>.</span></h1>
+      <p class="muted">Войди в аккаунт, чтобы твои предметы, файлы и планы синхронизировались между телефоном и компьютером.</p>
+      <form id="authForm">
+        <label>Email<input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+        <label>Пароль<input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Минимум 6 символов"></label>
+        <button class="btn full" type="submit" id="authSubmit">Войти</button>
+      </form>
+      <button id="registerBtn" class="text-btn">Создать аккаунт</button>
+      <p id="authMessage" class="message"></p>
+      <p class="tiny muted">Аккаунт нужен только для синхронизации. Доступ к данным защищён.</p>
+    </div>
+  </section>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <button class="nav active" data-page="home">⌂ <span>Обзор</span></button>
+      <button class="nav" data-page="subjects">▤ <span>Предметы</span></button>
+      <button class="nav" data-page="calendar">▦ <span>Календарь</span></button>
+      <button class="nav" data-page="planner">✦ <span>План подготовки</span></button>
+      <button class="nav" data-page="settings">◷ <span>Режим дня</span></button>
+      <div class="side-note">Маленькие шаги — большой результат 🌱</div>
+    </aside>
+
+    <main class="main">
+      <section id="page-home" class="page active">
+        <div class="page-head"><div><div class="eyebrow">ТВОЯ СЕССИЯ</div><h1>Привет! 🌿</h1><p class="muted">Давай подготовимся без лишней паники.</p></div><button class="btn" id="quickAdd">＋ Добавить предмет</button></div>
+        <div class="stats">
+          <article class="stat"><span>Предметов</span><b id="statSubjects">0</b></article>
+          <article class="stat"><span>Экзаменов впереди</span><b id="statExams">0</b></article>
+          <article class="stat"><span>Общая готовность</span><b id="statProgress">0%</b></article>
+        </div>
+        <article class="panel"><div class="panel-head"><h2>Ближайшие события</h2><button class="btn light small" id="quickEvent">＋ Событие</button></div><div id="upcoming" class="empty">Добавь предметы и события — они появятся здесь.</div></article>
+        <article class="panel"><h2>Подготовка по предметам</h2><div id="homeSubjects" class="subject-list"></div></article>
+      </section>
+
+      <section id="page-subjects" class="page">
+        <div class="page-head"><div><div class="eyebrow">ТВОИ ДИСЦИПЛИНЫ</div><h1>Предметы</h1><p class="muted">Экзамены, билеты и материалы в одном месте.</p></div><button class="btn" id="addSubject">＋ Новый предмет</button></div>
+        <div id="subjectsList" class="subject-list"></div>
+      </section>
+
+      <section id="page-calendar" class="page">
+        <div class="page-head"><div><div class="eyebrow">НЕ ТЕРЯЙ ИЗ ВИДУ ВАЖНОЕ</div><h1>Календарь</h1><p class="muted">Экзамены и личные планы.</p></div><button class="btn" id="addEvent">＋ Событие</button></div>
+        <article class="panel">
+          <div class="calendar-head"><button class="btn light" id="prevMonth">←</button><h2 id="monthTitle"></h2><button class="btn light" id="nextMonth">→</button></div>
+          <div id="calendarGrid" class="calendar"></div>
+        </article>
+      </section>
+
+      <section id="page-planner" class="page">
+        <div class="page-head"><div><div class="eyebrow">ШАГ ЗА ШАГОМ</div><h1>План подготовки</h1><p class="muted">Черновик плана с учётом сроков и сложности предметов.</p></div><button class="btn" id="rebuildPlan">↻ Пересчитать</button></div>
+        <div class="callout">Планировщик распределяет занятия по свободным дням, отдавая приоритет сложным и ближайшим экзаменам. Это ориентир: отмечай билеты и корректируй нагрузку под себя.</div>
+        <article class="panel"><h2>Предлагаемый график</h2><div id="planList" class="empty">Добавь предметы с датами экзаменов, чтобы построить план.</div></article>
+      </section>
+
+      <section id="page-settings" class="page">
+        <div class="page-head"><div><div class="eyebrow">БАЛАНС ВАЖЕН</div><h1>Режим дня</h1><p class="muted">План должен учитывать отдых.</p></div></div>
+        <article class="panel narrow"><h2>Мой график сна</h2><div class="form-row"><label>Ложусь спать<input id="bedtime" type="time" value="23:30"></label><label>Просыпаюсь<input id="waketime" type="time" value="08:00"></label></div><button class="btn" id="saveSettings">Сохранить</button><span id="settingsMessage" class="message"></span></article>
+        <article class="panel narrow"><h2>Данные и синхронизация</h2><p class="muted">Данные хранятся в облачной базе Supabase и доступны после входа в аккаунт на любом устройстве. Для синхронизации нужен интернет.</p><button class="btn light" id="exportData">Скачать резервную копию JSON</button></article>
+      </section>
+    </main>
+  </div>
+</div>
+
+<dialog id="subjectDialog" class="dialog">
+  <form id="subjectForm" method="dialog">
+    <div class="dialog-head"><h2 id="subjectDialogTitle">Новый предмет</h2><button type="button" class="icon-btn" data-close="subjectDialog">✕</button></div>
+    <input type="hidden" id="subjectId">
+    <label>Название предмета<input id="subjectName" required placeholder="Например, История экономики"></label>
+    <div class="form-row"><label>Дата экзамена<input id="subjectDate" type="date" required></label><label>Сложность<select id="subjectDifficulty"><option value="easy">Легко</option><option value="medium" selected>Средне</option><option value="hard">Сложно</option></select></label></div>
+    <label>Количество билетов<input id="ticketCount" type="number" min="0" value="0"></label>
+    <label>Файлы (PDF, конспекты и т. д.)<input id="subjectFiles" type="file" multiple></label>
+    <div id="fileList" class="file-list"></div>
+    <div class="dialog-actions"><button type="button" class="btn light" data-close="subjectDialog">Отмена</button><button class="btn" type="submit">Сохранить</button></div>
+    <p id="subjectMessage" class="message"></p>
+  </form>
+</dialog>
+
+<dialog id="eventDialog" class="dialog">
+  <form id="eventForm" method="dialog">
+    <div class="dialog-head"><h2>Новое событие</h2><button type="button" class="icon-btn" data-close="eventDialog">✕</button></div>
+    <label>Название<input id="eventName" required placeholder="Встреча, работа, отдых…"></label>
+    <div class="form-row"><label>Дата<input id="eventDate" type="date" required></label><label>Время<input id="eventTime" type="time" value="16:00"></label></div>
+    <label>Тип<select id="eventType"><option value="personal">Личное событие</option><option value="blocked">Не могу заниматься</option></select></label>
+    <div class="dialog-actions"><button type="button" class="btn light" data-close="eventDialog">Отмена</button><button class="btn" type="submit">Добавить</button></div>
+  </form>
+</dialog>
+
+<dialog id="detailDialog" class="dialog">
+  <form id="detailForm" method="dialog">
+    <div class="dialog-head"><h2 id="detailTitle">Предмет</h2><button type="button" class="icon-btn" data-close="detailDialog">✕</button></div>
+    <p id="detailMeta" class="muted"></p>
+    <div class="progress-track"><div id="detailProgress" class="progress-fill"></div></div>
+    <div class="panel-inset"><div class="panel-head"><b>Билеты и темы</b><button type="button" class="btn light small" id="addTicket">＋ Билет</button></div><div id="ticketList"></div></div>
+    <div class="panel-inset"><b>Материалы</b><div id="detailFiles" class="file-list"></div></div>
+    <div class="dialog-actions"><button type="button" class="btn danger" id="deleteSubject">Удалить предмет</button><button type="button" class="btn light" data-close="detailDialog">Готово</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
