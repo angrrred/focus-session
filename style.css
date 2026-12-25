@@ -50,3 +50,43 @@
 .plan-day-group h3{font:700 13px Manrope;margin:0 0 4px;color:var(--purple);text-transform:capitalize}
 .month-title{font:700 15px Manrope;margin-bottom:10px;text-transform:capitalize}
 .plan-calendar .cal-day{min-height:90px}
+
+/* Рутина: название, начало, конец, тип, дни, удалить */
+.routine-row{grid-template-columns:minmax(0,1fr) 105px 105px 160px;border-bottom:1px solid var(--line);padding:10px 0}
+.routine-row select{margin:0;padding:8px;font-size:13px}
+.routine-row .routine-days{grid-column:1 / 4}
+.routine-row [data-del]{grid-column:4;justify-self:end}
+.day-btn{padding:6px 9px}
+@media(max-width:700px){.routine-row{grid-template-columns:1fr 1fr}.routine-row input[type="text"],.routine-row select,.routine-row .routine-days{grid-column:1 / -1}.routine-row [data-del]{grid-column:1 / -1;justify-self:start}}
+
+/* План */
+.row-info{flex:1;min-width:0}
+.row-actions{display:flex;gap:4px;align-items:flex-start}
+.plan-row.is-done b,.plan-row.is-done .row-date{opacity:.55}
+.plan-day-group h3{margin-top:14px}
+.plan-day-group h3::first-letter{text-transform:uppercase}
+.plan-day-group h3{text-transform:none}
+.exam-mark{background:var(--red);color:#ae4d5c;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;margin:6px 0}
+.callout.warn{background:var(--orange);color:#9a681f}
+.plan-calendar .cal-day.selected{outline:2px solid #bcb5ff}
+.cal-event.more{background:#f0f0f5;color:#666}
+.chips{display:flex;gap:6px}
+.calendar .cal-day{min-width:0;overflow:hidden}
+.calendar{grid-template-columns:repeat(7,minmax(0,1fr))}
+.panel-head{flex-wrap:wrap}
+@media(max-width:800px){
+  input,select,.ticket-row input[type="text"]{font-size:16px}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .plan-calendar .cal-day{min-height:58px}
+  .plan-calendar .cal-event{height:5px;padding:0;font-size:0;margin:2px 0}
+  .plan-calendar .cal-event.combine{background:#e0a44a}
+  .plan-calendar .cal-event.personal{background:#4aa877}
+  .plan-calendar .cal-event.blocked{background:#d86c7c}
+  .plan-calendar .cal-event:not(.combine):not(.personal):not(.blocked){background:var(--purple)}
+  .row-date{min-width:80px}
+}
+
+.month-title,.calendar-head h2{text-transform:none}
+.month-title::first-letter,.calendar-head h2::first-letter{text-transform:uppercase}
+.calendar-head .month-title{margin:0}
+@media(max-width:600px){.topbar{height:auto;min-height:65px;padding:10px 0;gap:8px;flex-wrap:wrap}.topright{gap:8px;margin-left:auto}.sync{width:100%;text-align:right}}
