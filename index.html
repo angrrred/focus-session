@@ -60,7 +60,7 @@
       </section>
 
       <section id="page-calendar" class="page">
-        <div class="page-head"><div><div class="eyebrow">НЕ ТЕРЯЙ ИЗ ВИДУ ВАЖНОЕ</div><h1>Календарь</h1><p class="muted">Экзамены и личные планы.</p></div><button class="btn" id="addEvent">＋ Событие</button></div>
+        <div class="page-head"><div><div class="eyebrow">НЕ ТЕРЯЙ ИЗ ВИДУ ВАЖНОЕ</div><h1>Календарь</h1><p class="muted">Нажми на день, чтобы увидеть события и добавить новое.</p></div><button class="btn" id="addEvent">＋ Событие</button></div>
         <article class="panel">
           <div class="calendar-head"><button class="btn light" id="prevMonth">←</button><h2 id="monthTitle"></h2><button class="btn light" id="nextMonth">→</button></div>
           <div id="calendarGrid" class="calendar"></div>
@@ -68,8 +68,13 @@
       </section>
 
       <section id="page-planner" class="page">
-        <div class="page-head"><div><div class="eyebrow">ШАГ ЗА ШАГОМ</div><h1>План подготовки</h1><p class="muted">Черновик плана с учётом сроков и сложности предметов.</p></div><button class="btn" id="rebuildPlan">↻ Пересчитать</button></div>
-        <div class="callout">Планировщик распределяет занятия по свободным дням, отдавая приоритет сложным и ближайшим экзаменам. Это ориентир: отмечай билеты и корректируй нагрузку под себя.</div>
+        <div class="page-head"><div><div class="eyebrow">ШАГ ЗА ШАГОМ</div><h1>План подготовки</h1><p class="muted">Черновик плана с учётом сроков, сложности и твоего графика.</p></div><button class="btn" id="rebuildPlan">↻ Пересчитать</button></div>
+        <article class="panel">
+          <h2>Фокус на сегодня</h2>
+          <p class="muted">Выбери предмет, которому хочешь уделить особое внимание в плане на сегодня.</p>
+          <select id="focusSelect"><option value="">Без фокуса</option></select>
+        </article>
+        <div class="callout">Планировщик распределяет занятия по свободным слотам (утро / день / вечер), учитывая сложность предмета, остаток билетов, близость экзамена и события из календаря. Это ориентир — корректируй под себя.</div>
         <article class="panel"><h2>Предлагаемый график</h2><div id="planList" class="empty">Добавь предметы с датами экзаменов, чтобы построить план.</div></article>
       </section>
 
@@ -98,12 +103,30 @@
 
 <dialog id="eventDialog" class="dialog">
   <form id="eventForm" method="dialog">
-    <div class="dialog-head"><h2>Новое событие</h2><button type="button" class="icon-btn" data-close="eventDialog">✕</button></div>
+    <div class="dialog-head"><h2 id="eventDialogTitle">Новое событие</h2><button type="button" class="icon-btn" data-close="eventDialog">✕</button></div>
+    <input type="hidden" id="eventId">
     <label>Название<input id="eventName" required placeholder="Встреча, работа, отдых…"></label>
-    <div class="form-row"><label>Дата<input id="eventDate" type="date" required></label><label>Время<input id="eventTime" type="time" value="16:00"></label></div>
-    <label>Тип<select id="eventType"><option value="personal">Личное событие</option><option value="blocked">Не могу заниматься</option></select></label>
-    <div class="dialog-actions"><button type="button" class="btn light" data-close="eventDialog">Отмена</button><button class="btn" type="submit">Добавить</button></div>
+    <div class="form-row">
+      <label>Дата<input id="eventDate" type="date" required></label>
+      <label>Время начала<input id="eventStart" type="time" value="16:00"></label>
+    </div>
+    <div class="form-row">
+      <label>Время окончания<input id="eventEnd" type="time"></label>
+      <label>Тип<select id="eventType">
+        <option value="personal">Личное событие</option>
+        <option value="blocked">Не могу заниматься (весь день)</option>
+        <option value="combine">Можно совмещать с учёбой</option>
+      </select></label>
+    </div>
+    <div class="dialog-actions"><button type="button" class="btn light" data-close="eventDialog">Отмена</button><button class="btn" type="submit">Сохранить</button></div>
   </form>
+</dialog>
+
+<dialog id="dayDialog" class="dialog">
+  <div class="dialog-head"><h2 id="dayTitle">День</h2><button type="button" class="icon-btn" data-close="dayDialog">✕</button></div>
+  <p class="muted" id="dayMeta"></p>
+  <div id="dayEvents" class="file-list"></div>
+  <div class="dialog-actions"><button type="button" class="btn" id="dayAddEvent">＋ Добавить событие</button><button type="button" class="btn light" data-close="dayDialog">Закрыть</button></div>
 </dialog>
 
 <dialog id="detailDialog" class="dialog">
@@ -111,9 +134,20 @@
     <div class="dialog-head"><h2 id="detailTitle">Предмет</h2><button type="button" class="icon-btn" data-close="detailDialog">✕</button></div>
     <p id="detailMeta" class="muted"></p>
     <div class="progress-track"><div id="detailProgress" class="progress-fill"></div></div>
-    <div class="panel-inset"><div class="panel-head"><b>Билеты и темы</b><button type="button" class="btn light small" id="addTicket">＋ Билет</button></div><div id="ticketList"></div></div>
-    <div class="panel-inset"><b>Материалы</b><div id="detailFiles" class="file-list"></div></div>
-    <div class="dialog-actions"><button type="button" class="btn danger" id="deleteSubject">Удалить предмет</button><button type="button" class="btn light" data-close="detailDialog">Готово</button></div>
+    <div class="panel-inset">
+      <div class="panel-head"><b>Билеты</b><span class="muted" id="ticketSummary" style="font-size:12px"></span></div>
+      <div id="ticketList"></div>
+    </div>
+    <div class="panel-inset">
+      <b>Материалы</b>
+      <div id="detailFiles" class="file-list"></div>
+      <label style="margin-top:8px">Добавить файлы<input id="detailFileInput" type="file" multiple></label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn danger" id="deleteSubject">Удалить</button>
+      <button type="button" class="btn light" id="editSubject">Изменить</button>
+      <button type="button" class="btn light" data-close="detailDialog">Готово</button>
+    </div>
   </form>
 </dialog>
 
