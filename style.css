@@ -6,16 +6,17 @@
 /* Кликабельный календарь */
 .cal-day{cursor:pointer;transition:border-color .15s,background .15s}
 .cal-day:hover{border-color:#bcb5ff;background:#faf9ff}
+.cal-day.blocked-day{background:var(--red);opacity:.6}
 .cal-event.blocked{background:var(--red);color:#ae4d5c}
 .cal-event.combine{background:var(--orange);color:#9a681f}
 
-/* Детали билетов */
+/* Билеты */
 .ticket-row input[type="text"]{flex:1;margin:0;padding:6px 8px;font-size:13px}
 .ticket-row select{width:auto;margin:0;padding:6px 8px;font-size:12px}
 .ticket-num{color:var(--muted);font-size:12px;min-width:20px}
 .ticket-row.done .ticket-name{text-decoration:line-through;color:var(--muted)}
 
-/* События в дне */
+/* События дня */
 .event-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 .event-row:last-child{border-bottom:0}
 .event-time{min-width:110px;font-weight:700;color:var(--purple);font-size:12px}
@@ -23,5 +24,26 @@
 .event-info b{display:block;font-size:13px}
 .event-info small{color:var(--muted);font-size:11px}
 
-/* Селектор фокуса */
+
+
+
+
+
+
+
+/* Фокус и рутина */
 #focusSelect{max-width:340px;margin-top:8px}
+.routine-row{display:grid;grid-template-columns:1fr 110px 110px 32px;gap:8px;align-items:center;padding:6px 0}
+.routine-row input{margin:0;padding:8px;font-size:13px}
+@media(max-width:600px){.routine-row{grid-template-columns:1fr 1fr 1fr 32px;font-size:12px}}
+
+/* Табы плана */
+.tabs{display:flex;gap:4px;background:#f1f1f7;border-radius:9px;padding:4px}
+.tab{border:0;background:none;padding:7px 12px;border-radius:7px;font:600 12px 'DM Sans';color:var(--muted);cursor:pointer}
+.tab.active{background:white;color:var(--purple);box-shadow:0 1px 3px #0000000a}
+
+/* Группировка плана по дням */
+.plan-day-group{margin-bottom:14px}
+.plan-day-group h3{font:700 13px Manrope;margin:0 0 4px;color:var(--purple);text-transform:capitalize}
+.month-title{font:700 15px Manrope;margin-bottom:10px;text-transform:capitalize}
+.plan-calendar .cal-day{min-height:90px}
