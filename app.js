@@ -1,5 +1,5 @@
 // 1. Вставь URL и anon key своего проекта Supabase в эти две строки.
-const SUPABASE_URL = "https://jokxppdmkxllbbnuvljv.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://jokxppdmkxllbbnuvljv.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_fN103AV8G4NLLgXEgmybWg_4OHCO9aB";
 const BUCKET = "study-files";
 
